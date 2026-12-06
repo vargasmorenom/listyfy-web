@@ -2,11 +2,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
-import { takeUntil, take } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { SharedLinkService } from 'src/app/services/shared-link.service';
-import { ViewPostService } from 'src/app/services/viewPost.service';
-import { StorageService } from 'src/app/services/storage.service';
 import { ShowcontentComponent } from 'src/app/shared/showcontent/showcontent.component';
 import { environment } from 'src/environments/environment';
 import { PopupService } from 'src/app/services/popup.service';
@@ -36,13 +34,10 @@ export class SharedPage implements OnInit, OnDestroy {
   error = false;
   urlfiles = environment.servicio[0].urlfiles;
   private destroy$ = new Subject<void>();
-  private viewTracked = false;
 
   constructor(
     private route: ActivatedRoute,
     private sharedLinkService: SharedLinkService,
-    private viewPostService: ViewPostService,
-    private storage: StorageService,
     private meta: Meta,
     private titleService: Title,
     public popUp: PopupService,
@@ -71,34 +66,12 @@ export class SharedPage implements OnInit, OnDestroy {
           this.data = post;
           this.loading = false;
           this.setOgTags(post);
-          this.trackSharedView(post._id);
         },
         error: () => {
           this.error = true;
           this.loading = false;
         },
       });
-  }
-
-  /**
-   * Envía el "visto" al backend para incrementar el contador de visitas
-   * del post compartido. Se ejecuta una sola vez por carga de página.
-   */
-  private trackSharedView(postId: string): void {
-    if (this.viewTracked || !postId) return;
-    this.viewTracked = true;
-
-    const user = this.storage.get('usuario');
-    const userId = user?.id ?? null;
-
-    this.viewPostService.sddView(userId, postId).pipe(take(1)).subscribe({
-      next: (res: any) => {
-        // Visto registrado correctamente
-      },
-      error: () => {
-        // Fallo silencioso: no bloquea la experiencia del visitante
-      },
-    });
   }
 
   ngOnDestroy() {
