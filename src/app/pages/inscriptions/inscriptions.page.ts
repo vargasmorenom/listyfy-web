@@ -156,13 +156,10 @@ export class InscriptionsPage implements OnInit, OnDestroy {
       recaptchaToken: this.recaptchaToken,
     };
 
-    console.log('[Inscripcion] Payload enviado:', data);
-
     this.loading = true;
     this.register.increptionUser(data).pipe(takeUntil(this.destroy$)).subscribe({
       next: (datos) => {
         this.loading = false;
-        console.log('[Inscripcion] Respuesta:', datos.status, datos.body);
         if (datos.status === 201) {
           this.messToast.success('Revisa tu correo para activar tu cuenta: ' + this.form.value.email);
           setTimeout(() => this.router.navigate(['/verificacion']), 2000);

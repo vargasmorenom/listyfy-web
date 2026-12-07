@@ -35,7 +35,6 @@ export class SocketLikeService {
     });
 
     this.socket.on('connect', () => {
-      console.log('[Socket] Conectado con id:', this.socket.id);
       this.connectionErrors = 0;
       if (this.usingSSE) this.closeSSE();
     });
@@ -54,7 +53,6 @@ export class SocketLikeService {
 
     // Todos los eventos del socket pasan por el bus unificado
     this.socket.onAny((event, data) => {
-      console.log('[Socket] Evento recibido →', event, data);
       this.pushToSubject(event, data);
     });
   }
@@ -69,16 +67,14 @@ export class SocketLikeService {
     }
 
     const url = `${this.sseUrl}?token=${encodeURIComponent(token)}`;
-    console.log('[SSE] Abriendo conexión fallback...');
     this.eventSource = new EventSource(url);
     this.usingSSE = true;
 
-    this.eventSource.onopen = () => console.log('[SSE] Conexión establecida');
+    this.eventSource.onopen = () => {};
     this.eventSource.onerror = (err) => console.error('[SSE] Error:', err);
 
     SSE_EVENTS.forEach(event => {
       this.eventSource!.addEventListener(event, (e: MessageEvent) => {
-        console.log('[SSE] Evento recibido →', event, e.data);
         const data = JSON.parse(e.data);
         this.ngZone.run(() => this.pushToSubject(event, data));
       });
@@ -89,7 +85,6 @@ export class SocketLikeService {
     this.eventSource?.close();
     this.eventSource = null;
     this.usingSSE = false;
-    console.log('[SSE] Cerrada — socket reconectado');
   }
 
   // ─── Bus interno ─────────────────────────────────────────────────────────
@@ -111,7 +106,6 @@ export class SocketLikeService {
   off(_event: string): void {}
 
   emit(event: string, data: any): void {
-    console.log('[Socket] Emit:', event, data);
     this.socket.emit(event, data);
   }
 

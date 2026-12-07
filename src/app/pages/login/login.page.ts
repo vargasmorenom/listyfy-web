@@ -131,7 +131,6 @@ export class LoginPage implements OnInit, OnDestroy, AfterViewInit {
     this.loginservice.LoginUser(data).pipe(takeUntil(this.destroy$)).subscribe({
       next: (datos) => {
         this.loading = false;
-        console.log('[Login] Response body completo:', datos.body);
         if (datos.status === 200) {
           const token = datos.body.token;
           const usuario = { user: datos.body.usuario, id: datos.body.id, valores: token };

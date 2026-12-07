@@ -81,7 +81,6 @@ export class PerfilPage implements OnInit, OnDestroy {
 
     this.param.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const paramId = params['id'];
-     console.log('ID del perfil a cargar:', paramId);
       if (paramId) {
         const sessionUser = this.storage.get('usuario');
         this.isOwnProfile = sessionUser?.id === paramId;
@@ -109,7 +108,6 @@ export class PerfilPage implements OnInit, OnDestroy {
     );
     if (result?.data?.updated) {
       this.dataPerfil(this.idConsult);
-      console.log('Perfil actualizado:', result.data);
     }
   }
 

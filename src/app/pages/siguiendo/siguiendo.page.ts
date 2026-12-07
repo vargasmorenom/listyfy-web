@@ -56,7 +56,6 @@ export class SiguiendoPage implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
-          console.log('Seguidores cargados:', data);
           this.items = data ?? [];
           this.loading = false;
         },
